@@ -4,6 +4,7 @@
 
 - Added opt-in scheduled pickup for the next 24 hours with preparation time and configurable slot intervals.
 - Validated pickup times against the current server schedule, including overnight hours and daylight-saving transitions.
+- Preserved distinct UTC offsets during repeated autumn hours on PHP 7.4 as well as current PHP versions.
 - Preserved accepted pickup timestamps in customer tracking, merchant views and printable receipts.
 - Added a temporary pause for new orders without cancelling existing orders, retries or payment confirmations.
 - Added real WordPress order, authorization and idempotency regressions, plus timezone boundary unit tests.

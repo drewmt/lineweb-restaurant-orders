@@ -42,5 +42,13 @@ class SnapOrder_Pickup_Schedule_Unit_Test extends TestCase {
 		$repeated = array_filter( $slots, static function ( $slot ) { return '2026-10-25 03:00' === $slot->format( 'Y-m-d H:i' ); } );
 		$this->assertCount( 2, $repeated );
 		$this->assertSame( array( '+03:00', '+02:00' ), array_values( array_map( static function ( $slot ) { return $slot->format( 'P' ); }, $repeated ) ) );
+		$this->assertSame( array( 1792886400, 1792890000 ), array_keys( $repeated ) );
+	}
+
+	public function test_preparation_start_during_the_first_repeated_hour_keeps_its_instant() {
+		$now = ( new DateTimeImmutable( '@1792886400' ) )->setTimezone( new DateTimeZone( 'Europe/Athens' ) );
+		$slots = SnapOrder_Pickup::generate_slots( $now, array(), 20, 30 );
+		$this->assertSame( 1792888200, array_key_first( $slots ) );
+		$this->assertSame( '2026-10-25 03:30 +03:00', reset( $slots )->format( 'Y-m-d H:i P' ) );
 	}
 }

@@ -28,15 +28,19 @@ final class SnapOrder_Pickup {
 	public static function generate_slots( DateTimeImmutable $now, array $hours, $lead, $interval ) {
 		$lead     = min( 240, max( 0, (int) $lead ) );
 		$interval = in_array( (int) $interval, array( 5, 10, 15, 20, 30, 60 ), true ) ? (int) $interval : 15;
-		$first    = (int) ceil( ( $now->getTimestamp() + $lead * 60 ) / 60 ) * 60;
-		$last     = $now->getTimestamp() + 86400;
+		// PHP 7.4 can normalize regional timestamps into the wrong repeated DST hour.
+		$epoch    = ( new DateTimeImmutable( $now->format( 'Y-m-d H:i:s.u P' ) ) )->getTimestamp();
+		$first    = (int) ceil( ( $epoch + $lead * 60 ) / 60 ) * 60;
+		$last     = $epoch + 86400;
 		$slots    = array();
+		$weekdays = array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' );
 		for ( $timestamp = $first; $timestamp <= $last; $timestamp += 60 ) {
-			$local = $now->setTimestamp( $timestamp );
+			$local = ( new DateTimeImmutable( '@' . $timestamp ) )->setTimezone( $now->getTimezone() );
 			if ( 0 !== (int) $local->format( 'i' ) % $interval ) {
 				continue;
 			}
-			if ( SnapOrder_Settings::schedule_is_open( $hours, strtolower( $local->format( 'l' ) ), strtolower( $local->modify( '-1 day' )->format( 'l' ) ), $local->format( 'H:i' ) ) ) {
+			$previous_day = $weekdays[ ( (int) $local->format( 'N' ) + 5 ) % 7 ];
+			if ( SnapOrder_Settings::schedule_is_open( $hours, strtolower( $local->format( 'l' ) ), $previous_day, $local->format( 'H:i' ) ) ) {
 				$slots[ $timestamp ] = $local;
 			}
 		}
@@ -91,7 +95,7 @@ final class SnapOrder_Pickup {
 		}
 		$local = $slots[ $value ];
 		return array(
-			'at_gmt'   => $local->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' ),
+			'at_gmt'   => ( new DateTimeImmutable( '@' . $value ) )->format( 'Y-m-d H:i:s' ),
 			'at_local' => $local->format( 'Y-m-d H:i P' ),
 			'timezone' => $local->getTimezone()->getName(),
 		);
