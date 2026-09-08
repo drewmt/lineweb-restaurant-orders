@@ -4,7 +4,9 @@ Lineweb Restaurant Orders ships its runtime assets locally. No remote code is do
 
 ## Reproduce the assets
 
-Requirements: Node.js 20 or newer and npm.
+Requirements: Node.js 24 and npm.
+
+The development dependency override for `qs` keeps the local WordPress tooling on its patched 6.16 series. It is not loaded by the installed PHP plugin.
 
 ```bash
 npm ci
@@ -20,10 +22,10 @@ Exact package versions are recorded in `package-lock.json`. The release ZIP incl
 
 ## Runtime dependencies
 
-- Tailwind CSS 4.x — MIT License.
-- Tailwind CLI 4.x — MIT License.
-- Lucide 1.31.0 — ISC License.
-- QRCode.js 1.0.0 — MIT License.
-- Stripe.js v3 — loaded directly from `https://js.stripe.com/v3/` only when the administrator enables a fully configured Stripe checkout.
+- Tailwind CSS 4.x, MIT License.
+- Tailwind CLI 4.x, MIT License.
+- Lucide 1.42.0, ISC License.
+- QRCode.js 1.0.0, MIT License.
+- Stripe.js v3, loaded directly from `https://js.stripe.com/v3/` only when the administrator enables a fully configured Stripe checkout.
 
 The original Lineweb Restaurant Orders source is copyright Andrew Matia / Lineweb and released under GPL-2.0-or-later. Third-party copyrights remain with their respective authors.

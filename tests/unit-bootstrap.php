@@ -53,3 +53,4 @@ if ( ! function_exists( 'sanitize_textarea_field' ) ) {
 require dirname( __DIR__ ) . '/includes/class-snaporder-order-calculator.php';
 require dirname( __DIR__ ) . '/includes/class-snaporder-stripe-gateway.php';
 require dirname( __DIR__ ) . '/includes/class-snaporder-settings.php';
+require dirname( __DIR__ ) . '/includes/class-snaporder-pickup.php';

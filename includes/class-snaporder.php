@@ -60,6 +60,7 @@ final class SnapOrder {
 		require_once SNAPORDER_PLUGIN_DIR . 'includes/class-snaporder-template-loader.php';
 		require_once SNAPORDER_PLUGIN_DIR . 'includes/class-snaporder-orders.php';
 		require_once SNAPORDER_PLUGIN_DIR . 'includes/class-snaporder-settings.php';
+		require_once SNAPORDER_PLUGIN_DIR . 'includes/class-snaporder-pickup.php';
 		require_once SNAPORDER_PLUGIN_DIR . 'includes/class-snaporder-admin-sorting.php';
 		require_once SNAPORDER_PLUGIN_DIR . 'includes/class-snaporder-statistics.php';
 		require_once SNAPORDER_PLUGIN_DIR . 'includes/class-snaporder-qr-code.php';
@@ -82,6 +83,7 @@ final class SnapOrder {
 		new SnapOrder_Template_Loader();
 		new SnapOrder_Orders();
 		new SnapOrder_Settings();
+		new SnapOrder_Pickup();
 		new SnapOrder_Admin_Sorting();
 		new SnapOrder_Statistics();
 		new SnapOrder_QR_Code();
@@ -104,7 +106,7 @@ final class SnapOrder {
 
 		wp_enqueue_style( 'snaporder-app', SNAPORDER_PLUGIN_URL . 'assets/css/app.css', array(), SNAPORDER_VERSION );
 		wp_enqueue_style( 'snaporder-style', SNAPORDER_PLUGIN_URL . 'assets/css/style.css', array(), SNAPORDER_VERSION );
-		wp_enqueue_script( 'snaporder-lucide', SNAPORDER_PLUGIN_URL . 'assets/vendor/lucide/lucide.min.js', array(), '1.31.0', true );
+		wp_enqueue_script( 'snaporder-lucide', SNAPORDER_PLUGIN_URL . 'assets/vendor/lucide/lucide.min.js', array(), '1.42.0', true );
 
 		$brand_color = sanitize_hex_color( get_option( 'snaporder_primary_color', '#f97316' ) );
 		$brand_color = $brand_color ? $brand_color : '#f97316';
@@ -140,11 +142,16 @@ final class SnapOrder {
 				'stripe_key'      => SnapOrder_Settings::get_stripe_publishable_key(),
 				'default_payment' => ! empty( $payment_methods ) ? $payment_methods[0] : '',
 				'strings'         => array(
-					'processing'    => __( 'Processing...', 'lineweb-restaurant-orders' ),
-					'empty_cart'    => __( 'Your cart is empty.', 'lineweb-restaurant-orders' ),
-					'order_error'   => __( 'We could not place the order. Please try again.', 'lineweb-restaurant-orders' ),
-					'payment_error' => __( 'The card payment could not be completed.', 'lineweb-restaurant-orders' ),
-					'invalid_link'  => __( 'This order link is not available on this device.', 'lineweb-restaurant-orders' ),
+					'processing'     => __( 'Processing...', 'lineweb-restaurant-orders' ),
+					'empty_cart'     => __( 'Your cart is empty.', 'lineweb-restaurant-orders' ),
+					'order_error'    => __( 'We could not place the order. Please try again.', 'lineweb-restaurant-orders' ),
+					'payment_error'  => __( 'The card payment could not be completed.', 'lineweb-restaurant-orders' ),
+					'invalid_link'   => __( 'This order link is not available on this device.', 'lineweb-restaurant-orders' ),
+					'pickup_asap'    => __( 'As soon as possible', 'lineweb-restaurant-orders' ),
+					'pickup_loading' => __( 'Refreshing pickup times...', 'lineweb-restaurant-orders' ),
+					'pickup_error'   => __( 'Could not refresh times. Try again before choosing a scheduled pickup.', 'lineweb-restaurant-orders' ),
+					'pickup_expired' => __( 'Choose a new pickup time', 'lineweb-restaurant-orders' ),
+					'pickup_ready'   => __( 'Times refreshed. All times use the store timezone.', 'lineweb-restaurant-orders' ),
 				),
 			)
 		);

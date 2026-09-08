@@ -2,9 +2,9 @@
 Contributors: linewebdigital
 Tags: food ordering, restaurant menu, online ordering, stripe, qr code
 Requires at least: 6.2
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,6 +18,8 @@ Features include:
 
 * Food items, categories, variants, extras, dietary labels, allergens, and featured items.
 * Delivery, pickup, and optional dine-in table ordering.
+* Optional scheduled pickup with preparation time and store-local time slots.
+* A temporary pause for new orders while keeping the menu visible.
 * Server-authoritative cart validation and totals.
 * Cash payment and optional Stripe card payments.
 * Order management, statuses, printable receipts, sound alerts, and aggregate reports.
@@ -69,11 +71,19 @@ For Stripe, add the webhook URL displayed in Lineweb Restaurant Orders settings 
 
 == Development and source ==
 
-Lineweb Restaurant Orders ships its runtime assets locally. To reproduce them, install Node.js 20 or newer, run `npm ci`, and then run `npm run build` from the plugin directory.
+Lineweb Restaurant Orders ships its runtime assets locally. To reproduce them, install Node.js 24, run `npm ci`, and then run `npm run build` from the plugin directory.
 
 The build compiles `tailwind.input.css` to `assets/css/app.css` and uses `tools/copy-vendor-assets.mjs` to copy the pinned Lucide and QRCode.js files and licenses. Exact dependency versions are recorded in `package-lock.json`; the release includes these asset sources and excludes installed development dependencies.
 
 == Frequently Asked Questions ==
+
+= How does scheduled pickup work? =
+
+Enable Scheduled pickup under Settings > Opening Hours, set the preparation time and a pickup interval, and review the weekly schedule. Pickup customers can choose ASAP or a time within the next 24 hours. The checkout refreshes available times and the server validates them again before creating the order. The accepted time appears in customer tracking, merchant order details and the printable receipt.
+
+Times use the WordPress site timezone, including overnight hours and daylight-saving changes. This first version does not reserve capacity per slot or accept new orders while the store is closed. Existing orders keep their accepted time if settings change later.
+
+Pause new orders temporarily stops new submissions without cancelling existing orders or payment confirmations. Uncheck the option to resume; there is no automatic resume timer.
 
 = Is there a Pro version or a paid feature gate? =
 
@@ -103,8 +113,18 @@ Order contact, delivery, cart, notes, total, and payment-status data are stored 
 4. Order management and status workflow.
 5. Store, payment, notification, privacy, and PWA settings.
 6. QR-code generator.
+7. Scheduled pickup selection on mobile, with store-local availability.
+8. Preparation time, pickup intervals and temporary ordering pause.
+9. The accepted pickup time in private customer order tracking.
 
 == Changelog ==
+
+= 1.1.0 =
+* Added optional pickup scheduling with preparation time, configurable intervals and server-validated store-local times.
+* Added a pause-new-orders setting that preserves existing order retries and payment confirmations.
+* Displayed accepted pickup times in token-protected tracking, merchant screens and printable receipts.
+* Added overnight, daylight-saving and real WordPress ordering regression tests.
+* Verified WordPress 7.1 compatibility.
 
 = 1.0.2 =
 * Preserved the current menu page when redirecting customers to order tracking on sites using plain permalinks.

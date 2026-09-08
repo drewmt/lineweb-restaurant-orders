@@ -22,3 +22,4 @@
 /phpunit.xml.dist
 /phpunit.unit.xml.dist
 /tools/build-release.sh
+/tools/test-runtime.sh

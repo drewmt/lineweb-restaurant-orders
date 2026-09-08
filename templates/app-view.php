@@ -24,6 +24,14 @@ $snaporder_currency_symbol   = SnapOrder_Settings::get_currency_symbol();
 $snaporder_placeholder_image = SNAPORDER_PLUGIN_URL . 'assets/images/food-placeholder.svg';
 $snaporder_payment_methods   = SnapOrder_Settings::get_enabled_payment_methods();
 $snaporder_default_payment   = ! empty( $snaporder_payment_methods ) ? $snaporder_payment_methods[0] : '';
+$snaporder_categories        = get_terms(
+	array(
+		'taxonomy'   => 'snaporder_category',
+		'hide_empty' => true,
+		'orderby'    => 'name',
+		'order'      => 'ASC',
+	)
+);
 
 /**
  * Gets a product image with thumbnail and bundled fallbacks.
@@ -46,7 +54,7 @@ function snaporder_get_item_image( $item_id, $size, $fallback ) {
 $snaporder_store_closed   = ! SnapOrder_Settings::is_store_open();
 $snaporder_closed_message = '';
 if ( $snaporder_store_closed ) {
-	$snaporder_closed_message = __( 'We are currently closed. Please order during opening hours.', 'lineweb-restaurant-orders' );
+	$snaporder_closed_message = '1' === get_option( 'snaporder_ordering_paused' ) ? __( 'Online ordering is temporarily paused. Please try again later.', 'lineweb-restaurant-orders' ) : __( 'We are currently closed. Please order during opening hours.', 'lineweb-restaurant-orders' );
 }
 ?>
 <!DOCTYPE html>
@@ -113,6 +121,7 @@ if ( $snaporder_store_closed ) {
 
 		<div id="snaporder-order-details" class="p-5 border-t border-gray-100 hidden">
 			<h3 class="font-bold text-gray-900 mb-3 text-base"><?php esc_html_e( 'Order Details', 'lineweb-restaurant-orders' ); ?></h3>
+			<p id="snaporder-tracking-pickup" class="hidden mb-4 text-sm"><strong><?php esc_html_e( 'Pickup time:', 'lineweb-restaurant-orders' ); ?></strong> <span></span></p>
 			<div class="bg-gray-50 rounded-xl p-3 space-y-2" id="snaporder-order-detail-items"></div>
 			<div class="bg-gray-50 rounded-xl px-3 pb-3">
 				<div class="border-t border-gray-200 pt-2 flex justify-between items-center mt-2">
@@ -607,6 +616,19 @@ endif;
 							<button type="button" id="btn-dinein" class="flex-1 py-3 rounded-lg text-sm font-bold text-gray-500 transition-all" onclick="SnapOrderCart.setDeliveryType('dinein')"><?php esc_html_e( 'Dine-In', 'lineweb-restaurant-orders' ); ?></button>
 							<?php endif; ?>
 						</div>
+						<?php if ( '1' === get_option( 'snaporder_pickup_scheduling' ) ) : ?>
+							<section id="snaporder-pickup-fields" class="hidden snaporder-pickup-card" aria-labelledby="snaporder-pickup-label">
+								<label id="snaporder-pickup-label" for="snaporder-pickup-time"><?php esc_html_e( 'When would you like to collect?', 'lineweb-restaurant-orders' ); ?></label>
+								<p id="snaporder-pickup-help"><?php /* translators: %d: minimum preparation minutes. */ printf( esc_html__( 'Choose a time in the next 24 hours, at least %d minutes ahead. Times follow the store timezone.', 'lineweb-restaurant-orders' ), (int) get_option( 'snaporder_pickup_lead_minutes', 20 ) ); ?></p>
+								<select id="snaporder-pickup-time" name="pickup_time" aria-describedby="snaporder-pickup-help snaporder-pickup-status" disabled>
+									<option value=""><?php esc_html_e( 'As soon as possible', 'lineweb-restaurant-orders' ); ?></option>
+								</select>
+								<div class="snaporder-pickup-footer">
+									<span id="snaporder-pickup-status" role="status" aria-live="polite"></span>
+									<button type="button" onclick="SnapOrderCart.refreshPickupSlots()"><?php esc_html_e( 'Refresh times', 'lineweb-restaurant-orders' ); ?></button>
+								</div>
+							</section>
+						<?php endif; ?>
 						<!-- Contact -->
 						<div class="space-y-3">
 							<h3 class="font-bold text-gray-900 text-base"><?php esc_html_e( 'Contact Info', 'lineweb-restaurant-orders' ); ?></h3>

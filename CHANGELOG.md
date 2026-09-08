@@ -1,5 +1,16 @@
 # Lineweb Restaurant Orders changelog
 
+## 1.1.0 - 2026-09-08
+
+- Added opt-in scheduled pickup for the next 24 hours with preparation time and configurable slot intervals.
+- Validated pickup times against the current server schedule, including overnight hours and daylight-saving transitions.
+- Preserved accepted pickup timestamps in customer tracking, merchant views and printable receipts.
+- Added a temporary pause for new orders without cancelling existing orders, retries or payment confirmations.
+- Added real WordPress order, authorization and idempotency regressions, plus timezone boundary unit tests.
+- Verified WordPress 7.1 compatibility and refreshed feature documentation.
+- Updated bundled Lucide to 1.42.0 and refreshed development dependencies.
+- Fixed the main menu category list using an undefined variable, with real template-rendering coverage.
+
 ## 1.0.2 - 2026-08-16
 
 - Preserved the current menu page when redirecting customers to order tracking on sites using plain permalinks.

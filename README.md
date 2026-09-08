@@ -1,10 +1,10 @@
-# Lineweb Restaurant Orders — QR Menu & Online Ordering for WordPress
+# Lineweb Restaurant Orders: QR Menu & Online Ordering for WordPress
 
 ![Lineweb Restaurant Orders on desktop and mobile](.github/assets/readme/lineweb-restaurant-orders-banner.png)
 
 Lineweb Restaurant Orders is a free, self-hosted QR menu and online food ordering plugin for WordPress, created by [Andrew Matia / Lineweb](https://www.lineweb.gr/). Restaurants, cafés, and takeaway businesses can accept delivery, pickup, and dine-in orders directly from their own website.
 
-Version 1.0.2 is the current public release and preserves the complete free feature set introduced in 1.0.0. There is no Pro edition, feature gate, trial, commission, author telemetry, or upgrade prompt.
+Version 1.1.0 adds scheduled pickup and a temporary pause for new orders. There is no Pro edition, feature gate, trial, commission, author telemetry, or upgrade prompt.
 
 ## Product preview
 
@@ -50,17 +50,39 @@ Version 1.0.2 is the current public release and preserves the complete free feat
 
 - Food products, categories, variants, extras, dietary labels, and allergens.
 - Delivery, pickup, and optional table ordering.
+- Optional scheduled pickup with preparation time, store-local time slots and a pause-new-orders control.
 - Server-authoritative totals with cash and optional Stripe payments.
 - Order management, tracking, receipts, QR codes, aggregate reporting, and optional PWA support.
 - Optional Twilio WhatsApp notifications and configurable privacy retention.
 
 See [`readme.txt`](readme.txt) for installation, service disclosures, privacy behavior, and the full feature list.
 
+## Scheduled pickup
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/assets/readme/pickup-checkout-mobile.png" width="320" alt="Customer selecting a pickup time at checkout" /></td>
+    <td width="50%"><img src=".github/assets/readme/pickup-tracking-mobile.png" width="320" alt="Confirmed pickup time in private order tracking" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Choose a store-local pickup time</sub></td>
+    <td align="center"><sub>Keep the accepted time with the order</sub></td>
+  </tr>
+</table>
+
+![Preparation time, pickup intervals and pause-new-orders settings](.github/assets/readme/pickup-settings-desktop.png)
+
+In **Settings > Opening Hours**, enable scheduled pickup, set preparation minutes and choose an interval. Customers can select **As soon as possible** or a time in the next 24 hours. Availability refreshes in checkout and is checked again on the server. Accepted times appear in token-protected customer tracking, merchant order views and printable receipts.
+
+The schedule uses the WordPress timezone and handles overnight hours and daylight-saving changes. Accepted orders retain their stored local time and offset if the timezone changes later. This feature does not reserve capacity per time slot, schedule delivery, or accept new orders while the store is closed.
+
+**Pause new orders** keeps the menu visible and rejects new submissions. Existing orders and payment confirmations remain intact. Resume manually by turning the setting off.
+
 ## Requirements
 
 - WordPress 6.2 or newer.
 - PHP 7.4 or newer.
-- Node.js 20 and Composer 2 only when developing or rebuilding assets.
+- Node.js 24 and Composer 2 only when developing or rebuilding assets.
 
 ## Development
 
@@ -71,6 +93,7 @@ npm run build
 composer test
 composer lint
 npm run test:js:syntax
+bash tools/test-runtime.sh
 ```
 
 The isolated WordPress integration environment uses `npm run wp-env -- start`, followed by `npm run test:php`.

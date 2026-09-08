@@ -112,6 +112,9 @@ class SnapOrder_Printer {
 				</span>
 			</div>
 			<div class="row"><span class="bold">Name:</span><span><?php echo esc_html( $customer_name ); ?></span></div>
+			<?php if ( 'pickup' === $delivery_type ) : ?>
+				<div class="row"><span class="bold"><?php esc_html_e( 'Pickup time:', 'lineweb-restaurant-orders' ); ?></span><span><?php echo esc_html( SnapOrder_Pickup::order_label( $order_id ) ); ?></span></div>
+			<?php endif; ?>
 			<?php if ( 'delivery' === $delivery_type ) : ?>
 				<div class="row receipt-address">
 					<span class="bold">Address:</span><br>

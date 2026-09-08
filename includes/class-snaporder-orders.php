@@ -181,15 +181,6 @@ class SnapOrder_Orders {
 		}
 		set_transient( $rate_key, $attempts + 1, HOUR_IN_SECONDS );
 
-		// Opening hours check using WP timezone-aware helper.
-		if ( ! SnapOrder_Settings::is_store_open() ) {
-			wp_send_json_error(
-				array(
-					'message' => __( 'We are currently closed. Please order during opening hours.', 'lineweb-restaurant-orders' ),
-				)
-			);
-		}
-
 		$delivery_type = $this->limited_text_field( 'deliveryType', 20 );
 		$payment       = $this->limited_text_field( 'payment', 20 );
 		$request_id    = $this->limited_text_field( 'request_id', 64 );
@@ -243,6 +234,20 @@ class SnapOrder_Orders {
 		if ( is_array( $lock ) && ! empty( $lock['order_id'] ) ) {
 			$this->send_existing_order_response( (int) $lock['order_id'] );
 		}
+		// Availability affects new orders, not idempotent retries or payment confirmation.
+		if ( ! SnapOrder_Settings::is_store_open() ) {
+			wp_send_json_error(
+				array(
+					'message' => '1' === get_option( 'snaporder_ordering_paused' ) ? __( 'Online ordering is temporarily paused. Please try again later.', 'lineweb-restaurant-orders' ) : __( 'We are currently closed. Please order during opening hours.', 'lineweb-restaurant-orders' ),
+				)
+			);
+		}
+		// Validate scheduling only for new orders, preserving retries of an existing order.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validate requires a string matching one of the current server-generated instants.
+		$pickup = SnapOrder_Pickup::validate( isset( $_POST['pickup_time'] ) ? wp_unslash( $_POST['pickup_time'] ) : '', $delivery_type );
+		if ( is_wp_error( $pickup ) ) {
+			wp_send_json_error( array( 'message' => $pickup->get_error_message() ), 400 );
+		}
 		if ( is_array( $lock ) && ! empty( $lock['expires'] ) && (int) $lock['expires'] < time() ) {
 			delete_option( $lock_name );
 		}
@@ -295,6 +300,9 @@ class SnapOrder_Orders {
 		update_post_meta( $post_id, '_snaporder_customer_name', $name );
 		update_post_meta( $post_id, '_snaporder_customer_phone', $phone );
 		update_post_meta( $post_id, '_snaporder_delivery_type', $delivery_type );
+		foreach ( $pickup as $key => $value ) {
+			update_post_meta( $post_id, '_snaporder_pickup_' . $key, $value );
+		}
 		update_post_meta( $post_id, '_snaporder_table_number', $table_number );
 		update_post_meta( $post_id, '_snaporder_tip_amount', $tip_amount );
 		update_post_meta( $post_id, '_snaporder_address', trim( $street . ' ' . $house_number ) );
@@ -618,10 +626,11 @@ class SnapOrder_Orders {
 
 		wp_send_json_success(
 			array(
-				'status'   => $status,
-				'items'    => $items,
-				'total'    => (string) get_post_meta( $order_id, '_snaporder_order_total', true ),
-				'currency' => SnapOrder_Settings::get_currency_symbol( get_post_meta( $order_id, '_snaporder_currency', true ) ),
+				'status'      => $status,
+				'items'       => $items,
+				'total'       => (string) get_post_meta( $order_id, '_snaporder_order_total', true ),
+				'currency'    => SnapOrder_Settings::get_currency_symbol( get_post_meta( $order_id, '_snaporder_currency', true ) ),
+				'pickup_time' => 'pickup' === get_post_meta( $order_id, '_snaporder_delivery_type', true ) ? SnapOrder_Pickup::order_label( $order_id ) : '',
 			)
 		);
 	}
@@ -674,6 +683,9 @@ class SnapOrder_Orders {
 				<p class="snaporder-info-row"><strong><?php esc_html_e( 'Name:', 'lineweb-restaurant-orders' ); ?></strong> <?php echo esc_html( $customer_name ); ?></p>
 				<p class="snaporder-info-row"><strong><?php esc_html_e( 'Phone:', 'lineweb-restaurant-orders' ); ?></strong> <a href="tel:<?php echo esc_attr( $customer_phone ); ?>" class="snaporder-phone-link"><?php echo esc_html( $customer_phone ); ?></a></p>
 				<p class="snaporder-info-row"><strong><?php esc_html_e( 'Type:', 'lineweb-restaurant-orders' ); ?></strong> <?php echo esc_html( ucfirst( (string) $delivery_type ) ); ?></p>
+				<?php if ( 'pickup' === $delivery_type ) : ?>
+					<p class="snaporder-info-row"><strong><?php esc_html_e( 'Pickup time:', 'lineweb-restaurant-orders' ); ?></strong> <?php echo esc_html( SnapOrder_Pickup::order_label( $order_id ) ); ?></p>
+				<?php endif; ?>
 				<?php if ( 'delivery' === $delivery_type ) : ?>
 					<p class="snaporder-info-row"><strong><?php esc_html_e( 'Address:', 'lineweb-restaurant-orders' ); ?></strong> <?php echo esc_html( "{$address}, {$city} {$zip}" ); ?></p>
 				<?php elseif ( 'dinein' === $delivery_type ) : ?>
@@ -907,6 +919,9 @@ endif;
 			<p><strong><?php esc_html_e( 'Customer:', 'lineweb-restaurant-orders' ); ?></strong> <?php echo esc_html( $name ); ?></p>
 			<p><strong><?php esc_html_e( 'Phone:', 'lineweb-restaurant-orders' ); ?></strong> <?php echo esc_html( $phone ); ?></p>
 			<p><strong><?php esc_html_e( 'Type:', 'lineweb-restaurant-orders' ); ?></strong> <?php echo esc_html( ucfirst( (string) $delivery_type ) ); ?></p>
+			<?php if ( 'pickup' === $delivery_type ) : ?>
+				<p><strong><?php esc_html_e( 'Pickup time:', 'lineweb-restaurant-orders' ); ?></strong> <?php echo esc_html( SnapOrder_Pickup::order_label( $post->ID ) ); ?></p>
+			<?php endif; ?>
 			<?php if ( 'delivery' === $delivery_type ) : ?>
 				<p><strong><?php esc_html_e( 'Address:', 'lineweb-restaurant-orders' ); ?></strong> <?php echo esc_html( "{$address}, {$city} {$zip}" ); ?></p>
 			<?php elseif ( 'dinein' === $delivery_type ) : ?>

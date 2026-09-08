@@ -434,3 +434,17 @@ body {
 	scrollbar-width: none;
 	/* Firefox */
 }
+/* Optional scheduled pickup keeps the existing checkout spacing and brand colour. */
+.snaporder-pickup-card {
+	border: 1px solid #e5e7eb;
+	border-radius: 16px;
+	padding: 18px;
+	background: #fafafa;
+}
+.snaporder-pickup-card label { display: block; font-size: 16px; font-weight: 700; color: #111827; }
+.snaporder-pickup-card p, .snaporder-pickup-footer { font-size: 13px; line-height: 1.55; color: #4b5563; margin-top: 8px; }
+.snaporder-pickup-card select { width: 100%; min-height: 48px; margin-top: 14px; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; background: white; font: inherit; }
+.snaporder-pickup-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+.snaporder-pickup-footer span { flex: 1 1 180px; }
+.snaporder-pickup-footer button { min-height: 44px; padding: 8px; color: #374151; text-decoration: underline; font-weight: 600; }
+.snaporder-pickup-card :focus-visible { outline: 2px solid var(--snaporder-primary); outline-offset: 3px; }

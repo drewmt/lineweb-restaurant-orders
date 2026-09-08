@@ -48,6 +48,10 @@ class SnapOrder_Settings {
 		register_setting( 'snaporder_settings_group', 'snaporder_store_tagline', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 		// Opening hours.
 		register_setting( 'snaporder_settings_group', 'snaporder_opening_hours', array( 'sanitize_callback' => array( $this, 'sanitize_opening_hours' ) ) );
+		register_setting( 'snaporder_settings_group', 'snaporder_ordering_paused', array( 'sanitize_callback' => array( $this, 'sanitize_checkbox' ) ) );
+		register_setting( 'snaporder_settings_group', 'snaporder_pickup_scheduling', array( 'sanitize_callback' => array( $this, 'sanitize_checkbox' ) ) );
+		register_setting( 'snaporder_settings_group', 'snaporder_pickup_lead_minutes', array( 'sanitize_callback' => array( $this, 'sanitize_pickup_lead' ) ) );
+		register_setting( 'snaporder_settings_group', 'snaporder_pickup_interval_minutes', array( 'sanitize_callback' => array( $this, 'sanitize_pickup_interval' ) ) );
 		// General.
 		register_setting( 'snaporder_settings_group', 'snaporder_currency', array( 'sanitize_callback' => array( $this, 'sanitize_currency' ) ) );
 		register_setting( 'snaporder_settings_group', 'snaporder_enable_cod', array( 'sanitize_callback' => array( $this, 'sanitize_checkbox' ) ) );
@@ -141,6 +145,26 @@ class SnapOrder_Settings {
 	public function sanitize_retention_days( $value ) {
 		$value = absint( $value );
 		return min( $value, 3650 );
+	}
+
+	/**
+	 * Bound preparation time to four hours.
+	 *
+	 * @param mixed $value Submitted minutes.
+	 * @return int
+	 */
+	public function sanitize_pickup_lead( $value ) {
+		return is_scalar( $value ) ? min( 240, max( 0, (int) $value ) ) : 20;
+	}
+
+	/**
+	 * Allow only intervals that divide a wall-clock hour.
+	 *
+	 * @param mixed $value Submitted interval.
+	 * @return int
+	 */
+	public function sanitize_pickup_interval( $value ) {
+		return is_scalar( $value ) && in_array( (int) $value, array( 5, 10, 15, 20, 30, 60 ), true ) ? (int) $value : 15;
 	}
 
 	/**
@@ -342,6 +366,27 @@ else :
 
 						<!-- Opening Hours -->
 						<div id="hours" class="snaporder-settings-section">
+							<h2><?php esc_html_e( 'Ordering availability', 'lineweb-restaurant-orders' ); ?></h2>
+							<table class="form-table" role="presentation">
+								<tr><th scope="row"><?php esc_html_e( 'Pause new orders', 'lineweb-restaurant-orders' ); ?></th><td>
+									<label><input type="checkbox" name="snaporder_ordering_paused" value="1" <?php checked( get_option( 'snaporder_ordering_paused' ), '1' ); ?>> <?php esc_html_e( 'Keep the menu visible, but temporarily stop accepting new orders.', 'lineweb-restaurant-orders' ); ?></label>
+									<p class="description"><?php esc_html_e( 'Existing orders and payment confirmations are not cancelled. Uncheck this option to resume.', 'lineweb-restaurant-orders' ); ?></p>
+								</td></tr>
+								<tr><th scope="row"><?php esc_html_e( 'Scheduled pickup', 'lineweb-restaurant-orders' ); ?></th><td>
+									<label><input type="checkbox" name="snaporder_pickup_scheduling" value="1" <?php checked( get_option( 'snaporder_pickup_scheduling' ), '1' ); ?>> <?php esc_html_e( 'Let pickup customers choose a time within the next 24 hours.', 'lineweb-restaurant-orders' ); ?></label>
+									<p class="description"><?php esc_html_e( 'Times follow the WordPress timezone and the opening hours below. Orders can still only be placed while the store is open. This does not limit the number of orders per time slot.', 'lineweb-restaurant-orders' ); ?></p>
+								</td></tr>
+								<tr><th scope="row"><label for="snaporder-pickup-lead"><?php esc_html_e( 'Preparation time (minutes)', 'lineweb-restaurant-orders' ); ?></label></th><td>
+									<input type="number" id="snaporder-pickup-lead" name="snaporder_pickup_lead_minutes" value="<?php echo esc_attr( get_option( 'snaporder_pickup_lead_minutes', 20 ) ); ?>" min="0" max="240" class="small-text">
+								</td></tr>
+								<tr><th scope="row"><label for="snaporder-pickup-interval"><?php esc_html_e( 'Pickup interval (minutes)', 'lineweb-restaurant-orders' ); ?></label></th><td>
+									<select id="snaporder-pickup-interval" name="snaporder_pickup_interval_minutes">
+										<?php foreach ( array( 5, 10, 15, 20, 30, 60 ) as $interval ) : ?>
+											<option value="<?php echo esc_attr( $interval ); ?>" <?php selected( get_option( 'snaporder_pickup_interval_minutes', 15 ), $interval ); ?>><?php echo esc_html( $interval ); ?></option>
+										<?php endforeach; ?>
+									</select>
+								</td></tr>
+							</table>
 							<h2><?php esc_html_e( 'Store Opening Hours', 'lineweb-restaurant-orders' ); ?></h2>
 							<p class="description" style="margin-bottom:20px;"><?php esc_html_e( 'Uncheck "Open" to mark a day as closed.', 'lineweb-restaurant-orders' ); ?></p>
 							<?php
@@ -656,6 +701,9 @@ else :
 	 * @return bool
 	 */
 	public static function is_store_open() {
+		if ( '1' === get_option( 'snaporder_ordering_paused' ) ) {
+			return false;
+		}
 		$opening_hours = get_option( 'snaporder_opening_hours', array() );
 		if ( empty( $opening_hours ) ) {
 			return true; // No hours configured means always open.

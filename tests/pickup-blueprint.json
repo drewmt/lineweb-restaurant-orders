@@ -1,0 +1,11 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "preferredVersions": { "php": "8.3", "wp": "7.1" },
+  "constants": { "WP_DEBUG": true, "WP_DEBUG_DISPLAY": true },
+  "steps": [
+    { "step": "activatePlugin", "pluginPath": "lineweb-restaurant-orders/snaporder.php" },
+    { "step": "runPHP", "code": "<?php define('DOING_AJAX', true); require '/wordpress/wp-load.php'; require '/snaporder-tests/pickup-runtime.php';" },
+    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; require '/snaporder-tests/menu-runtime.php';" },
+    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; require '/snaporder-tests/lifecycle-runtime.php';" }
+  ]
+}

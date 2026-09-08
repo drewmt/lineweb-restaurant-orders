@@ -365,6 +365,9 @@ $snaporder_currency = SnapOrder_Settings::get_currency_symbol();
 								<span class="dashicons dashicons-<?php echo 'delivery' === $snaporder_delivery_type ? 'car' : 'store'; ?>"
 									style="font-size:16px;width:16px;height:16px;vertical-align:middle;color:#9ca3af;"></span>
 								<?php echo esc_html( ucfirst( (string) $snaporder_delivery_type ) ); ?>
+								<?php if ( 'pickup' === $snaporder_delivery_type ) : ?>
+									<br><small><?php echo esc_html( SnapOrder_Pickup::order_label( $snaporder_order_id ) ); ?></small>
+								<?php endif; ?>
 							</td>
 							<td>
 								<strong><?php echo esc_html( $snaporder_currency . number_format( (float) $snaporder_total, 2 ) ); ?></strong><br>

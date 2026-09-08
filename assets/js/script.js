@@ -592,6 +592,8 @@ var SnapOrderCart = {
 	deliveryType: 'delivery',
 	tipAmount: 0,
 	pendingRequestId: '',
+	pickupRefreshId: 0,
+	pickupLoading: false,
 
 	init: function () {
 		var stored = localStorage.getItem('snaporder_cart');
@@ -873,6 +875,7 @@ var SnapOrderCart = {
 		this.closeCart();
 		var modal = document.getElementById('snaporder-checkout-modal');
 		modal.classList.remove('hidden');
+		if (this.deliveryType === 'pickup') this.refreshPickupSlots();
 	},
 
 	closeCheckout: function () {
@@ -914,6 +917,11 @@ var SnapOrderCart = {
 	},
 
 	submitOrder: function (form) {
+		var pickupSelect = document.getElementById('snaporder-pickup-time');
+		if (this.deliveryType === 'pickup' && pickupSelect && (this.pickupLoading || (pickupSelect.selectedOptions[0] && pickupSelect.selectedOptions[0].disabled))) {
+			window.alert(snaporder_vars.strings.pickup_expired);
+			return;
+		}
 		if (!this.items.length || !this.selectedPayment) {
 			window.alert(snaporder_vars.strings.order_error);
 			return;
@@ -1087,6 +1095,13 @@ var SnapOrderCart = {
 		var deliveryFields = document.getElementById('delivery-fields');
 		var dineinFields = document.getElementById('dinein-fields');
 		var contactFields = document.getElementById('contact-info-fields');
+		var pickupFields = document.getElementById('snaporder-pickup-fields');
+		var pickupSelect = document.getElementById('snaporder-pickup-time');
+		if (pickupFields && pickupSelect) {
+			pickupFields.classList.toggle('hidden', type !== 'pickup');
+			pickupSelect.disabled = type !== 'pickup';
+			if (type === 'pickup') this.refreshPickupSlots();
+		}
 
 		// Reset Buttons
 		[btnDelivery, btnPickup, btnDineIn].forEach(btn => {
@@ -1135,6 +1150,41 @@ var SnapOrderCart = {
 			if (dineinFields) dineinFields.querySelectorAll('input').forEach(i => i.required = false);
 			if (contactFields) contactFields.querySelectorAll('input').forEach(i => i.required = true);
 		}
+	},
+
+	refreshPickupSlots: function () {
+		var select = document.getElementById('snaporder-pickup-time');
+		var status = document.getElementById('snaporder-pickup-status');
+		if (!select || this.deliveryType !== 'pickup') return;
+		var self = this;
+		var request = ++this.pickupRefreshId;
+		var previous = select.value;
+		this.pickupLoading = true;
+		select.disabled = true;
+		status.textContent = snaporder_vars.strings.pickup_loading;
+		jQuery.get(snaporder_vars.ajax_url, { action: 'snaporder_pickup_slots' }).done(function (response) {
+			if (request !== self.pickupRefreshId) return;
+			if (!response.success || !Array.isArray(response.data.slots)) {
+				status.textContent = snaporder_vars.strings.pickup_error;
+				return;
+			}
+			select.replaceChildren(new Option(snaporder_vars.strings.pickup_asap, ''));
+			response.data.slots.forEach(function (slot) { select.add(new Option(slot.label, slot.value)); });
+			if (previous && !Array.from(select.options).some(function (option) { return option.value === previous; })) {
+				var expired = new Option(snaporder_vars.strings.pickup_expired, 'unavailable', true, true);
+				expired.disabled = true;
+				select.add(expired);
+			} else {
+				select.value = previous;
+			}
+			status.textContent = snaporder_vars.strings.pickup_ready;
+		}).fail(function () {
+			if (request === self.pickupRefreshId) status.textContent = snaporder_vars.strings.pickup_error;
+		}).always(function () {
+			if (request !== self.pickupRefreshId) return;
+			self.pickupLoading = false;
+			select.disabled = self.deliveryType !== 'pickup';
+		});
 	}
 };
 
@@ -1190,6 +1240,9 @@ jQuery(document).ready(function ($) {
 		e.preventDefault();
 		SnapOrderCart.submitOrder(this);
 	});
+	$('#snaporder-pickup-time').on('change', function () {
+		SnapOrderCart.pendingRequestId = '';
+	});
 
 	// Live Order Tracking Polling
 	const $statusContainer = $('#order-status-container');
@@ -1237,6 +1290,7 @@ jQuery(document).ready(function ($) {
 			}).join('');
 			$('#snaporder-order-detail-items').html(html);
 			$('#snaporder-order-detail-total').text(data.total + data.currency);
+			$('#snaporder-tracking-pickup').toggleClass('hidden', !data.pickup_time).find('span').text(data.pickup_time || '');
 			$('#snaporder-order-details').removeClass('hidden');
 		}
 
