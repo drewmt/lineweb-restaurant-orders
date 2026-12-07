@@ -15,11 +15,14 @@
     "wp-env": "wp-env"
   },
   "overrides": {
-    "qs": "^6.16.0"
+    "qs": "^6.16.0",
+    "@wp-playground/storage": {
+      "isomorphic-git": "1.38.8"
+    }
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.0.0",
-    "@wordpress/env": "11.14.0",
+    "@wordpress/env": "12.3.0",
     "lucide": "1.42.0",
     "qrcodejs": "^1.0.0",
     "tailwindcss": "^4.0.0"
