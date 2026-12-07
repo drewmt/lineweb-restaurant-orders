@@ -14,7 +14,13 @@ $snaporder_meta = get_post_meta( $snaporder_existing );
 update_option( 'snaporder_version', '1.0.2' );
 update_option( 'snaporder_store_title', 'Existing restaurant' );
 SnapOrder_Lifecycle::maybe_upgrade();
-$snaporder_check( '1.1.0' === get_option( 'snaporder_version' ), 'Upgrade must advance the version marker.' );
+$snaporder_header = get_file_data( WP_PLUGIN_DIR . '/' . $snaporder_plugin, array( 'version' => 'Version' ) );
+$snaporder_check(
+	version_compare( SNAPORDER_VERSION, '1.0.2', '>' ) &&
+	$snaporder_header['version'] === SNAPORDER_VERSION &&
+	SNAPORDER_VERSION === get_option( 'snaporder_version' ),
+	'Upgrade must advance the version marker to the installed release.'
+);
 $snaporder_check( 'Existing restaurant' === get_option( 'snaporder_store_title' ) && $snaporder_meta === get_post_meta( $snaporder_existing ), 'Upgrade must preserve existing settings and order metadata.' );
 deactivate_plugins( $snaporder_plugin );
 $snaporder_check( ! is_plugin_active( $snaporder_plugin ) && null !== get_post( $snaporder_existing ), 'Deactivation must preserve orders.' );
