@@ -1,5 +1,9 @@
 # Lineweb Restaurant Orders changelog
 
+## 1.1.1 - 2026-12-07
+
+- Keep the WordPress compatibility declaration in the readme only and refresh development dependencies. Menu, ordering, and payment behavior are unchanged.
+
 ## 1.1.0 - 2026-09-08
 
 - Added opt-in scheduled pickup for the next 24 hours with preparation time and configurable slot intervals.
