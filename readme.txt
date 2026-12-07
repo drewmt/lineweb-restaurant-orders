@@ -4,7 +4,7 @@ Tags: food ordering, restaurant menu, online ordering, stripe, qr code
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,9 @@ Order contact, delivery, cart, notes, total, and payment-status data are stored 
 9. The accepted pickup time in private customer order tracking.
 
 == Changelog ==
+
+= 1.1.1 =
+* Keep the WordPress compatibility declaration in this readme, as required by Plugin Check. Refresh the development toolchain without changing menu, ordering, or payment behavior.
 
 = 1.1.0 =
 * Added optional pickup scheduling with preparation time, configurable intervals and server-validated store-local times.
